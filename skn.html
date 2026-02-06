@@ -1,0 +1,319 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Fortnite Random Sweaty Loadout</title>
+
+<script src="https://cdn.jsdelivr.net/npm/html2canvas@1.4.1/dist/html2canvas.min.js"></script>
+<style>
+:root {
+  --fn-blue:#00ffd5;
+  --fn-dark:#0b132b;
+  --fn-dark2:#1b2b4a;
+  --panel-glow:rgba(0,255,205,0.3);
+  --button-hover:rgba(0,255,205,0.8);
+  --panel-bg:rgba(0,0,0,0.6);
+}
+
+* {box-sizing:border-box; margin:0; padding:0;}
+
+body {
+  font-family:"Segoe UI",Arial,sans-serif;
+  background:linear-gradient(180deg,#1b2b4a,#0b132b);
+  color:#fff;
+  min-height:100vh;
+  overflow-x:hidden;
+}
+
+canvas.particles { position:fixed; top:0; left:0; pointer-events:none; z-index:0; }
+
+.container {
+  max-width:1200px;
+  margin:auto;
+  padding:20px;
+  position:relative;
+  z-index:1;
+}
+
+h1 {
+  font-size:2.5rem;
+  text-align:center;
+  font-weight:900;
+  text-shadow:0 0 10px var(--fn-blue);
+  margin-bottom:20px;
+}
+
+#sweatyFilter {
+  display:block;
+  margin:auto;
+  padding:10px;
+  border-radius:12px;
+  background:var(--panel-bg);
+  color:#fff;
+  font-weight:bold;
+  text-align:center;
+  border:none;
+  width:220px;
+  margin-bottom:20px;
+  font-size:1rem;
+}
+
+.loadout {
+  background:var(--panel-bg);
+  border-radius:25px;
+  padding:25px;
+  box-shadow:0 0 50px var(--panel-glow);
+  backdrop-filter:blur(6px);
+  position:relative;
+  overflow:hidden;
+  animation:fadeIn 1s ease-in;
+}
+
+@keyframes fadeIn {
+  0% {opacity:0; transform:translateY(20px);}
+  100% {opacity:1; transform:translateY(0);}
+}
+
+/* Sweaty glow pulse animation */
+@keyframes sweatyGlowPulse {
+  0% { box-shadow:0 0 30px #00ffd5; transform:scale(1); }
+  50% { box-shadow:0 0 50px #00ffd5; transform:scale(1.02); }
+  100% { box-shadow:0 0 30px #00ffd5; transform:scale(1); }
+}
+
+.sweaty-active {
+  animation: sweatyGlowPulse 1.2s infinite ease-in-out;
+}
+
+.skin-display {
+  background:linear-gradient(180deg,#14213d,#000);
+  border-radius:20px;
+  text-align:center;
+  padding:20px;
+  box-shadow:0 0 40px var(--panel-glow);
+  margin-bottom:25px;
+  transition:all 0.3s;
+}
+.skin-display:hover {
+  transform:scale(1.02);
+  box-shadow:0 0 60px var(--fn-blue);
+}
+
+.skin-display img {
+  max-height:450px;
+  max-width:100%;
+  object-fit:contain;
+  transition:transform 0.5s;
+}
+
+.skin-name {
+  font-size:1.8rem;
+  font-weight:900;
+  margin-top:10px;
+  text-shadow:0 0 8px var(--fn-blue);
+}
+
+.grid {
+  display:grid;
+  grid-template-columns:repeat(auto-fit,minmax(200px,1fr));
+  gap:18px;
+  margin-top:10px;
+}
+
+.item {
+  background:var(--panel-bg);
+  border-radius:18px;
+  padding:15px;
+  text-align:center;
+  box-shadow:0 0 20px var(--panel-glow);
+  transition:all 0.3s;
+}
+.item:hover {
+  transform:scale(1.05);
+  box-shadow:0 0 35px var(--fn-blue);
+}
+
+.item img {
+  width:100%;
+  max-height:160px;
+  object-fit:contain;
+  transition:transform 0.4s;
+}
+
+.item-name {
+  font-weight:900;
+  margin-top:8px;
+  text-shadow:0 0 6px var(--fn-blue);
+}
+
+button {
+  margin-top:10px;
+  background:var(--fn-blue);
+  border:none;
+  padding:10px 16px;
+  border-radius:12px;
+  font-weight:900;
+  cursor:pointer;
+  color:#000;
+  transition:all 0.2s;
+}
+button:hover {background:var(--button-hover); transform:scale(1.08);}
+
+.actions {
+  display:flex;
+  flex-wrap:wrap;
+  gap:20px;
+  justify-content:center;
+  margin-top:25px;
+}
+
+.main-btn {
+  font-size:1.1rem;
+  padding:14px 18px;
+  border-radius:16px;
+}
+
+.status {
+  text-align:center;
+  margin-top:14px;
+  font-size:0.95rem;
+  opacity:0.8;
+}
+
+.footer {
+  text-align:center;
+  margin-top:16px;
+  font-size:0.8rem;
+  opacity:0.6;
+}
+
+.spin {transform:rotate(720deg);}
+</style>
+</head>
+<body>
+
+<canvas class="particles" id="particleCanvas"></canvas>
+
+<div class="container">
+<h1>FORTNITE RANDOM SWEATY LOADOUT</h1>
+
+<select id="sweatyFilter">
+  <option value="off">Normal Random</option>
+  <option value="on">Sweaty Only</option>
+</select>
+
+<div class="loadout" id="captureArea">
+  <div class="skin-display">
+    <img id="skinImg"><div class="skin-name" id="skinName"></div>
+    <button onclick="rerollSkin()">🎲 Reroll Skin</button>
+  </div>
+
+  <div class="grid">
+    <div class="item">
+      <img id="pickaxeImg"><div class="item-name" id="pickaxeName"></div>
+      <button onclick="rerollPickaxe()">🎲 Reroll</button>
+    </div>
+    <div class="item">
+      <img id="backblingImg"><div class="item-name" id="backblingName"></div>
+      <button onclick="rerollBackbling()">🎲 Reroll</button>
+    </div>
+    <div class="item">
+      <img id="kicksImg"><div class="item-name" id="kicksName"></div>
+      <button onclick="rerollKicks()">🎲 Reroll</button>
+    </div>
+  </div>
+</div>
+
+<div class="actions">
+  <button class="main-btn generate" onclick="generateLoadout()">Generate Loadout</button>
+  <button class="main-btn share" onclick="shareLoadout()">📸 Share Loadout</button>
+</div>
+
+<div class="status" id="status">Loading cosmetics…</div>
+<div class="footer">Not affiliated with Epic Games</div>
+</div>
+
+<script>
+// Cosmetic arrays
+let skins = [], pickaxes = [], backblings = [], kicks = [];
+
+// Sweaty pools
+const sweatySkinNames = ["Aura","Ghoul Trooper","Renegade Raider","Focus","Crystal","Black Knight","Elite Agent","Arctic Adeline","Siren","Mogul Master","Peter Griffin","Kor","Dummy","Lara Croft","Nog Ops","Black Cat","Catwoman","Soccer Skin","Wildcat","Byte","Echo","Mat Master","Dynamo","Par Patroller","Skull Trooper","Dark Voyager","Shockwave","Galaxy","Peely (Golden)","Raptor","Omega","Valor","Summit Seeker","Dark Bomber","Sparkle Specialist","Blue Squire","Red Knight","DJ Yonder","Battlehawk","TNTina","Diamond Diva","Moonwalker","Warpaint","Chigusa","Frozen Raven","Fable","Hybrid","Ultima Knight","Luxe","Lynx","Mave","Midas","Agent Peely"];
+const sweatyPickaxeNames = ["Reaper","Icebreaker","Driver","Rainbow Smash","Ace of Spades","Leviathan","Dark Axe","Candy Axe","Star Wand","Harley Hitter","Midas' Drum","Vision","Smash Up","Gold Crow","Machonnes Katana","Default Pickaxe","Drift Pickaxe","Shadow Pickaxe"];
+const sweatyBackblingNames = ["Black Shield","Love Wings","Omega Backpack","Iron Cage","Battle Shroud","Red Shield","Drift Cape","Valkyrie Wings","Elite Quiver","Dark Cloak","Rainbow Clover","Gold Token","Ghost Portal","Starshine Backpack","Agent Peely Backpack"];
+const sweatyKicksNames = ["Default Kicks","Ice Boots","Battle Boots","Purple Kicks","Shadow Sneakers","Drift Sneakers","Golden Boots"];
+
+// shuffle
+function shuffle(arr){return arr.sort(()=>Math.random()-0.5);}
+
+// queues
+let skinQueue=[], pickaxeQueue=[], backblingQueue=[], kicksQueue=[];
+
+// Load API
+async function loadCosmetics(){
+  try{
+    const res=await fetch("https://fortnite-api.com/v2/cosmetics/br");
+    const data=await res.json();
+    data.data.forEach(item=>{
+      if(!item.images) return;
+      if(item.type.value==="outfit" && item.images.featured) skins.push(item);
+      if(item.type.value==="pickaxe" && item.images.icon) pickaxes.push(item);
+      if(item.type.value==="backpack" && item.images.icon) backblings.push(item);
+      if(item.type.value==="kicks" && item.images.icon) kicks.push(item);
+    });
+    status.textContent=`Loaded ${skins.length+pickaxes.length+backblings.length+kicks.length}+ cosmetics`;
+    generateLoadout();
+  }catch(e){status.textContent="Failed to load cosmetics API.";}
+}
+
+function getNextFromQueue(queue,names,arr){
+  if(queue.length===0) queue.push(...shuffle(names));
+  const next = queue.shift();
+  return arr.find(i=>i.name.toLowerCase().includes(next.toLowerCase())) || arr[Math.floor(Math.random()*arr.length)];
+}
+
+function randomItem(arr){return arr[Math.floor(Math.random()*arr.length)];}
+
+function spinItem(imgEl,nameEl,item){
+  imgEl.classList.add("spin"); nameEl.style.transform="scale(0.8)";
+  setTimeout(()=>{
+    imgEl.src=item.images.featured||item.images.icon;
+    nameEl.textContent=item.name;
+    imgEl.classList.remove("spin"); nameEl.style.transform="scale(1)";
+  },500);
+}
+
+function rerollSkin(){spinItem(skinImg,skinName,document.getElementById("sweatyFilter").value==="on"?getNextFromQueue(skinQueue,sweatySkinNames,skins):randomItem(skins));}
+function rerollPickaxe(){spinItem(pickaxeImg,pickaxeName,document.getElementById("sweatyFilter").value==="on"?getNextFromQueue(pickaxeQueue,sweatyPickaxeNames,pickaxes):randomItem(pickaxes));}
+function rerollBackbling(){spinItem(backblingImg,backblingName,document.getElementById("sweatyFilter").value==="on"?getNextFromQueue(backblingQueue,sweatyBackblingNames,backblings):randomItem(backblings));}
+function rerollKicks(){spinItem(kicksImg,kicksName,document.getElementById("sweatyFilter").value==="on"?getNextFromQueue(kicksQueue,sweatyKicksNames,kicks):randomItem(kicks));}
+
+// Generate loadout and toggle glowing panel
+function generateLoadout(){
+    rerollSkin();
+    rerollPickaxe();
+    rerollBackbling();
+    rerollKicks();
+
+    const skinPanel=document.querySelector(".skin-display");
+    if(document.getElementById("sweatyFilter").value==="on"){
+        skinPanel.classList.add("sweaty-active");
+    }else{
+        skinPanel.classList.remove("sweaty-active");
+    }
+}
+
+function shareLoadout(){html2canvas(document.getElementById("captureArea")).then(canvas=>{const a=document.createElement("a");a.download="fortnite-loadout.png";a.href=canvas.toDataURL();a.click();});}
+
+loadCosmetics();
+
+// particles
+const canvas=document.getElementById("particleCanvas"), ctx=canvas.getContext("2d");
+canvas.width=window.innerWidth; canvas.height=window.innerHeight;
+let particles=[]; for(let i=0;i<180;i++){particles.push({x:Math.random()*canvas.width,y:Math.random()*canvas.height,r:Math.random()*2+1,dx:(Math.random()-0.5)*0.6,dy:(Math.random()-0.5)*0.6});}
+function drawParticles(){ctx.clearRect(0,0,canvas.width,canvas.height); particles.forEach(p=>{ctx.beginPath();ctx.arc(p.x,p.y,p.r,0,Math.PI*2);ctx.fillStyle="rgba(0,255,205,0.25)";ctx.fill(); p.x+=p.dx; p.y+=p.dy; if(p.x<0)p.x=canvas.width;if(p.x>canvas.width)p.x=0;if(p.y<0)p.y=canvas.height;if(p.y>canvas.height)p.y=0;});requestAnimationFrame(drawParticles);}
+drawParticles(); window.addEventListener("resize",()=>{canvas.width=window.innerWidth;canvas.height=window.innerHeight;});
+</script>
+</body>
+</html>
